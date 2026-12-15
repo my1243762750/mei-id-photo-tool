@@ -3,7 +3,7 @@ import "./globals.css"
 
 export const metadata: Metadata = {
   title: "Mei ID Photo Tool",
-  description: "ClipImg change_clothes API test tool",
+  description: "MEI 证件照制作与 AI 换装",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,78 +1,23 @@
-<p align="center">
-  <img src="./public/assets/mei-lockup.svg" width="200" alt="Mei UI System Logo">
-</p>
+# Mei 证件照工具
 
-# ClipImg AI 证件照大师 (Mei ID Photo Tool)
+上传人像制作证件照，选择正装后通过 MEI 中转生成并下载换装图。
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## 技术栈
 
-**ClipImg AI 证件照大师** 是一款基于 Next.js 开发的现代化证件照制作工具。通过集成 [ClipImg API](https://www.clipimg.com/)，它实现了智能抠图、背景切换以及专业的正装换装功能，让你的普通生活照秒变专业证件照。
+Next.js 15、React 19、TypeScript、mei-ui-system。
 
-🚀 **[立即在线体验 →](https://mei-id-photo-tool.vercel.app/)**
+## 本地启动
 
----
+将 `mei-ui-system` 放在本项目的同级目录，运行 `npm install` 和 `npm run dev`。
 
-## 🖼️ 预览与演示
+## 环境变量
 
-### ✨ 最终效果
-<p align="center">
-  <img src="./screenshots/demo-3.jpg" width="600" alt="最终换装效果">
-</p>
+在项目根目录的 `.env.local` 中配置：
 
-### 🛠️ 制作流程
-只需三步，即可拥有专业级证件照：
+- `MEI_RELAY_API_KEY`：MEI 中转密钥，换装必填。
+- `MEI_RELAY_MODEL`：支持图片编辑的模型 ID，默认 `gpt-image-2`。
+- `CLIPIMG_API_KEY`：可选，用于原有证件照制作和下载，也可在页面设置中填写。
 
-| **1. 智能抠图与背景切换** | **2. 选择专业正装素材** |
-| :---: | :---: |
-| <img src="./screenshots/demo-1.jpg" width="380"> | <img src="./screenshots/demo-2.jpg" width="380"> |
-| *高精度 AI 边缘识别* | *内置数十款男女正装* |
+## 部署
 
----
-
-## 🚀 功能特点
-- **AI 赋能**：采用先进的算法，边缘切割极其平滑，发丝清晰可见。
-- **即时预览**：所有操作实时反馈，所见即所得。
-- **隐私安全**：API Key 仅保存在浏览器本地，确保您的隐私数据安全。
-
----
-
-## 🛠️ 技术栈
-
-- **框架**: [Next.js 15](https://nextjs.org/) (App Router)
-- **UI 组件**: 自定义 `mei-ui-system` (基于设计系统标准)
-- **语言**: [TypeScript](https://www.typescriptlang.org/)
-- **样式**: CSS-in-JS / Vanilla CSS
-- **API 集成**: ClipImg Service
-
----
-
-## 📂 项目结构
-
-```text
-├── src/
-│   ├── app/                # 路由与页面组件
-│   │   ├── api/            # 后端 API 接口 (换装、抠图、下载)
-│   │   └── page.tsx        # 主界面
-│   └── lib/                # 工具函数
-├── public/
-│   └── clothes/            # 正装素材库
-└── next.config.ts          # Next.js 配置
-```
-
----
-
-## 📝 开源协议
-
-本项目采用 [MIT License](LICENSE) 开源协议。
-
----
-
-## 🤝 贡献与反馈
-
-欢迎提交 Issue 或 Pull Request 来完善这个项目！
-
-- 如果你喜欢这个项目，请给它一个 **Star** ⭐️
-- 反馈问题请前往 [Issues](https://github.com/your-username/mei-id-photo-tool/issues)
+部署目录需能访问同级 `mei-ui-system`。在 Node.js 环境设置上述变量后，运行 `npm run build` 和 `npm run start`。

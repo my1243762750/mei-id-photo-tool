@@ -75,10 +75,8 @@ export default function IdPhotoTest() {
   const [fileFormat, setFileFormat] = useState("jpg")
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [idphotoPreview, setIdphotoPreview] = useState<string | null>(null)
-  const [idphotoImgName, setIdphotoImgName] = useState<string | null>(null)
   const [idphotoDownloadUrl, setIdphotoDownloadUrl] = useState<string | null>(null)
   const [resultPreview, setResultPreview] = useState<string | null>(null)
-  const [resultDownloadUrl, setResultDownloadUrl] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [changing, setChanging] = useState(false)
   
@@ -109,8 +107,6 @@ export default function IdPhotoTest() {
     const savedKey = localStorage.getItem("clipimg_api_key")
     if (savedKey) {
       setUserApiKey(savedKey)
-    } else {
-      setShowSettings(true)
     }
   }, [])
 
@@ -124,10 +120,8 @@ export default function IdPhotoTest() {
     if (file) {
       setPhotoPreview(URL.createObjectURL(file))
       setIdphotoPreview(null)
-      setIdphotoImgName(null)
       setIdphotoDownloadUrl(null)
       setResultPreview(null)
-      setResultDownloadUrl(null)
       setActiveDisplay("original")
     } else {
       setPhotoPreview(null)
@@ -159,7 +153,6 @@ export default function IdPhotoTest() {
         return
       }
 
-      setIdphotoImgName(data.img_name)
       setIdphotoDownloadUrl(data.download_url)
       if (data.image) {
         setIdphotoPreview(`data:image/${fileFormat};base64,${data.image}`)
@@ -173,28 +166,28 @@ export default function IdPhotoTest() {
   }
 
   async function handleChangeClothes() {
-    if (!idphotoImgName) return setToast({ msg: "请先完成步骤 1", type: "error" })
+    const file = fileRef.current?.files?.[0]
+    if (!file) return setToast({ msg: "请先上传照片", type: "error" })
 
     setChanging(true)
 
     try {
       const formData = new FormData()
-      formData.append("img_name", idphotoImgName)
+      formData.append("file", file)
       formData.append("clothes_id", String(clothesId))
       formData.append("color", bgColor)
       formData.append("filetype", fileFormat)
 
       const res = await fetch("/api/change-clothes", {
         method: "POST",
-        headers: { "x-api-key": userApiKey },
         body: formData,
       })
 
       const data = await res.json()
 
       if (data.code === 0 && data.image) {
-        setResultPreview(`data:image/${fileFormat};base64,${data.image}`)
-        setResultDownloadUrl(data.download_url)
+        if (fileRef.current?.files?.[0] !== file) return
+        setResultPreview(`data:${data.mime};base64,${data.image}`)
         setActiveDisplay("result")
       } else {
         setToast({ msg: `换装失败：${data.error || data.msg}`, type: "error" })
@@ -248,7 +241,7 @@ export default function IdPhotoTest() {
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent"
         }}>
-          ClipImg AI 证件照大师
+          MEI 证件照工具
         </h1>
         <p style={{
           fontSize: "var(--mei-font-base)",
@@ -468,7 +461,7 @@ export default function IdPhotoTest() {
           </section>
 
           {/* Card 2: Clothes */}
-          {idphotoImgName && (
+          {photoPreview && (
             <section style={{
               backgroundColor: "var(--mei-bg-elevated)",
               border: "1px solid var(--mei-border-default)",
@@ -675,16 +668,23 @@ export default function IdPhotoTest() {
             </div>
 
             {/* Master Action Button */}
-            {(resultPreview || idphotoPreview) && (
+            {activeDisplay !== "original" && (resultPreview || idphotoPreview) && (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <button
                   onClick={async () => {
+                    if (activeDisplay === "result" && resultPreview) {
+                      const link = document.createElement("a")
+                      link.href = resultPreview
+                      link.download = resultPreview.startsWith("data:image/png;") ? "clothes.png" : "clothes.jpg"
+                      link.click()
+                      return
+                    }
                     if (!userApiKey) {
                       setToast({ msg: "请先设置 API Key 以进行下载", type: "error" })
                       setShowSettings(true)
                       return
                     }
-                    const url = activeDisplay === "result" ? resultDownloadUrl : (activeDisplay === "idphoto" ? idphotoDownloadUrl : null);
+                    const url = idphotoDownloadUrl
                     if (!url) return;
                     try {
                       const res = await fetch("/api/download", {
@@ -700,7 +700,7 @@ export default function IdPhotoTest() {
                         const dUrl = URL.createObjectURL(blob)
                         const link = document.createElement("a")
                         link.href = dUrl
-                        link.download = activeDisplay === "result" ? `clothes_${clothesId}.${fileFormat}` : `idphoto.${fileFormat}`
+                        link.download = `idphoto.${fileFormat}`
                         link.click()
                       } else {
                         const data = await res.json()
@@ -716,7 +716,7 @@ export default function IdPhotoTest() {
                     boxShadow: "var(--mei-shadow-md)", transition: "all var(--mei-motion-fast)"
                   }}
                 >
-                  {activeDisplay === "result" ? "下载最终换装图 (30点)" : "下载证件照成果 (免费)"}
+                  {activeDisplay === "result" ? "下载换装图" : "下载证件照成果 (免费)"}
                 </button>
                 
                 {/* Secondary Actions */}
