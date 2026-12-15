@@ -2,13 +2,32 @@
   <img src="./public/assets/mei-lockup.svg" width="200" alt="Mei Logo">
 </p>
 
-<h1 align="center">Mei 证件照工具</h1>
+# Mei 证件照工具
 
-<p align="center">上传人像，选择正装和背景，通过 MEI 中转生成并下载换装图。</p>
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
+[![TypeScript 5](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+上传人像，选择正装和背景，通过 MEI 中转生成并下载换装图。
+
+**[在线版](https://mei-id-photo-tool.vercel.app/)**
+
+## 预览与演示
+
+### 实测换装成品
 
 <p align="center">
-  <img src="./screenshots/mei-relay-result.jpg" width="360" alt="MEI 中转换装实测成品">
+  <img src="./screenshots/mei-relay-result.jpg" width="420" alt="MEI 中转换装实测成品">
 </p>
+
+### 制作流程
+
+| 上传照片与选择背景 | 选择正装 |
+| :---: | :---: |
+| <img src="./screenshots/demo-1.jpg" width="380" alt="上传人像与选择背景"> | <img src="./screenshots/demo-2.jpg" width="380" alt="选择正装素材"> |
+
+流程截图来自早期界面。当前版本上传后即可一键换装。
 
 ## 技术栈
 
