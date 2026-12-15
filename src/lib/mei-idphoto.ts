@@ -12,9 +12,9 @@ const BACKGROUNDS: Record<string, string> = {
 }
 
 export async function editIdPhoto(req: NextRequest, changeClothes: boolean) {
-  const apiKey = process.env.MEI_RELAY_API_KEY?.trim()
+  const apiKey = req.headers.get("x-api-key")?.trim() || process.env.MEI_RELAY_API_KEY?.trim()
   if (!apiKey) {
-    return NextResponse.json({ error: "请在服务端设置 MEI_RELAY_API_KEY" }, { status: 503 })
+    return NextResponse.json({ error: "请先填写 MEI 中转 API Key" }, { status: 401 })
   }
 
   try {
@@ -54,10 +54,14 @@ export async function editIdPhoto(req: NextRequest, changeClothes: boolean) {
     const res = await fetch("https://meiyang886.top/v1/images/edits", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}` },
+      redirect: "error",
       signal: AbortSignal.timeout(110_000),
       body: payload,
     })
 
+    if (res.status === 401 || res.status === 403) {
+      return NextResponse.json({ error: "MEI 中转密钥无效或没有图片编辑权限" }, { status: res.status })
+    }
     const data = await res.json().catch(() => null)
     if (!res.ok) {
       return NextResponse.json({ error: data?.error?.message || `MEI 中转返回 HTTP ${res.status}` }, { status: 502 })

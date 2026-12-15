@@ -70,6 +70,7 @@ const BG_COLORS = [
 ]
 
 export default function IdPhotoTest() {
+  const [relayKey, setRelayKey] = useState("")
   const [clothesId, setClothesId] = useState(1)
   const [bgColor, setBgColor] = useState("white")
   const [fileFormat, setFileFormat] = useState("jpg")
@@ -122,6 +123,7 @@ export default function IdPhotoTest() {
 
       const res = await fetch("/api/create-idphoto", {
         method: "POST",
+        headers: { "x-api-key": relayKey.trim() },
         body: formData,
       })
 
@@ -159,6 +161,7 @@ export default function IdPhotoTest() {
 
       const res = await fetch("/api/change-clothes", {
         method: "POST",
+        headers: { "x-api-key": relayKey.trim() },
         body: formData,
       })
 
@@ -214,6 +217,22 @@ export default function IdPhotoTest() {
           AI 智能抠图、背景切换与专业换装，让生活照秒变正装照。
         </p>
       </header>
+
+      <label style={{ display: "grid", gap: 8, width: "min(100%, 440px)", margin: "0 auto", fontSize: "var(--mei-font-sm)" }}>
+        MEI 中转 API Key
+        <input
+          type="password"
+          autoComplete="off"
+          value={relayKey}
+          onChange={(event) => setRelayKey(event.target.value)}
+          placeholder="输入你的 MEI 中转密钥"
+          style={{
+            boxSizing: "border-box", width: "100%", height: 44, padding: "0 12px",
+            border: "1px solid var(--mei-border-default)", borderRadius: 8,
+            backgroundColor: "var(--mei-bg-elevated)", color: "var(--mei-text-primary)",
+          }}
+        />
+      </label>
 
       {/* Main Grid */}
       <div style={{

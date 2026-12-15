@@ -41,7 +41,7 @@ Next.js 15、React 19、TypeScript、mei-ui-system。
 
 在项目根目录的 `.env.local` 中配置：
 
-- `MEI_RELAY_API_KEY`：MEI 中转密钥，制作和换装必填。
+- `MEI_RELAY_API_KEY`：可选的服务端默认密钥。使用页面填写的 MEI 中转密钥时无需配置此变量。
 - `MEI_RELAY_MODEL`：支持图片编辑的模型 ID，默认 `gpt-image-2`。
 
 ## 部署
