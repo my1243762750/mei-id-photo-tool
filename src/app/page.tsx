@@ -195,52 +195,28 @@ export default function IdPhotoTest() {
       flexDirection: "column",
       gap: "var(--mei-spacing-stack-2xl)"
     }}>
-      <header style={{ textAlign: "center", position: "relative" }}>
-        <h1 style={{
-          fontSize: "var(--mei-font-4xl)",
-          fontWeight: "var(--mei-weight-bold)",
-          color: "var(--mei-text-primary)",
-          marginBottom: "var(--mei-spacing-stack-sm)",
-          letterSpacing: "var(--mei-letter-spacing-tight)",
-          background: "linear-gradient(135deg, var(--mei-color-primary-500), var(--mei-color-purple-500))",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent"
-        }}>
-          MEI 证件照工具
-        </h1>
-        <p style={{
-          fontSize: "var(--mei-font-base)",
-          color: "var(--mei-text-secondary)",
-          maxWidth: 600,
-          margin: "0 auto"
-        }}>
-          AI 智能抠图、背景切换与专业换装，让生活照秒变正装照。
-        </p>
+      <header className="photo-toolbar">
+        <div className="photo-brand">
+          <img src="/assets/mei-mark.svg" alt="" width={44} height={44} />
+          <div>
+            <h1>MEI 证件照工具</h1>
+            <p>证件照制作、换底与正装换装</p>
+          </div>
+        </div>
+        <label className="photo-key">
+          MEI 中转 API Key
+          <input
+            type="password"
+            autoComplete="off"
+            value={relayKey}
+            onChange={(event) => setRelayKey(event.target.value)}
+            placeholder="输入你的中转密钥"
+          />
+        </label>
       </header>
 
-      <label style={{ display: "grid", gap: 8, width: "min(100%, 440px)", margin: "0 auto", fontSize: "var(--mei-font-sm)" }}>
-        MEI 中转 API Key
-        <input
-          type="password"
-          autoComplete="off"
-          value={relayKey}
-          onChange={(event) => setRelayKey(event.target.value)}
-          placeholder="输入你的 MEI 中转密钥"
-          style={{
-            boxSizing: "border-box", width: "100%", height: 44, padding: "0 12px",
-            border: "1px solid var(--mei-border-default)", borderRadius: 8,
-            backgroundColor: "var(--mei-bg-elevated)", color: "var(--mei-text-primary)",
-          }}
-        />
-      </label>
-
       {/* Main Grid */}
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 440px",
-        gap: "var(--mei-spacing-inline-xl)",
-        alignItems: "start"
-      }}>
+      <div className="photo-workspace">
         
         {/* Left Column: Config */}
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--mei-spacing-stack-lg)" }}>
