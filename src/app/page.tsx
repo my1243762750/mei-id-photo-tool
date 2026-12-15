@@ -75,18 +75,12 @@ export default function IdPhotoTest() {
   const [fileFormat, setFileFormat] = useState("jpg")
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [idphotoPreview, setIdphotoPreview] = useState<string | null>(null)
-  const [idphotoDownloadUrl, setIdphotoDownloadUrl] = useState<string | null>(null)
   const [resultPreview, setResultPreview] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [changing, setChanging] = useState(false)
   
   // Refined Toast State
   const [toast, setToast] = useState<{ msg: string; type: "error" | "info" } | null>(null)
-  
-  // API Key State
-  const [userApiKey, setUserApiKey] = useState("")
-  const [showSettings, setShowSettings] = useState(false)
-  const [showKey, setShowKey] = useState(false) // Toggle visibility
   
   // Controller for active display in Hero area
   const [activeDisplay, setActiveDisplay] = useState<"original" | "idphoto" | "result">("original")
@@ -102,25 +96,11 @@ export default function IdPhotoTest() {
     }
   }, [toast])
 
-  // Load API Key from localStorage on mount
-  useEffect(() => {
-    const savedKey = localStorage.getItem("clipimg_api_key")
-    if (savedKey) {
-      setUserApiKey(savedKey)
-    }
-  }, [])
-
-  function handleSaveApiKey(val: string) {
-    setUserApiKey(val)
-    localStorage.setItem("clipimg_api_key", val)
-  }
-
   function handleFileChange() {
     const file = fileRef.current?.files?.[0]
     if (file) {
       setPhotoPreview(URL.createObjectURL(file))
       setIdphotoPreview(null)
-      setIdphotoDownloadUrl(null)
       setResultPreview(null)
       setActiveDisplay("original")
     } else {
@@ -142,7 +122,6 @@ export default function IdPhotoTest() {
 
       const res = await fetch("/api/create-idphoto", {
         method: "POST",
-        headers: { "x-api-key": userApiKey },
         body: formData,
       })
 
@@ -153,9 +132,9 @@ export default function IdPhotoTest() {
         return
       }
 
-      setIdphotoDownloadUrl(data.download_url)
       if (data.image) {
-        setIdphotoPreview(`data:image/${fileFormat};base64,${data.image}`)
+        if (fileRef.current?.files?.[0] !== file) return
+        setIdphotoPreview(`data:${data.mime};base64,${data.image}`)
         setActiveDisplay("idphoto")
       }
     } catch (err) {
@@ -214,23 +193,6 @@ export default function IdPhotoTest() {
       gap: "var(--mei-spacing-stack-2xl)"
     }}>
       <header style={{ textAlign: "center", position: "relative" }}>
-        {/* Settings Toggle */}
-        <button 
-          onClick={() => setShowSettings(!showSettings)}
-          style={{
-            position: "absolute", top: 0, right: 0,
-            padding: "8px 12px", borderRadius: "var(--mei-radius-lg)",
-            border: "1px solid var(--mei-border-default)", backgroundColor: "var(--mei-bg-elevated)",
-            cursor: "pointer", fontSize: "var(--mei-font-xs)", color: "var(--mei-text-secondary)",
-            display: "flex", alignItems: "center", gap: 6,
-            transition: "all var(--mei-motion-fast)"
-          }}
-          onMouseOver={(e) => e.currentTarget.style.borderColor = "var(--mei-color-primary-300)"}
-          onMouseOut={(e) => e.currentTarget.style.borderColor = "var(--mei-border-default)"}
-        >
-          {showSettings ? "收起配置" : "API 设置"} ⚙️
-        </button>
-
         <h1 style={{
           fontSize: "var(--mei-font-4xl)",
           fontWeight: "var(--mei-weight-bold)",
@@ -252,78 +214,6 @@ export default function IdPhotoTest() {
           AI 智能抠图、背景切换与专业换装，让生活照秒变正装照。
         </p>
       </header>
-
-      {/* API Settings Card */}
-      {showSettings && (
-        <section style={{
-          backgroundColor: "var(--mei-bg-surface)",
-          border: "1px solid var(--mei-color-primary-100)",
-          borderRadius: "var(--mei-radius-xl)",
-          padding: "var(--mei-spacing-inset-xl)",
-          boxShadow: "var(--mei-shadow-sm)",
-          animation: "slideDown var(--mei-motion-normal) ease-out"
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "var(--mei-spacing-inline-xl)" }}>
-            <div style={{ flex: 1 }}>
-              <label style={{
-                display: "block", fontSize: "var(--mei-font-xs)", fontWeight: "var(--mei-weight-bold)",
-                color: "var(--mei-color-primary-600)", marginBottom: "var(--mei-spacing-stack-sm)",
-                textTransform: "uppercase"
-              }}>ClipImg API Key</label>
-              <div style={{ position: "relative" }}>
-                <input 
-                  type={showKey ? "text" : "password"}
-                  value={userApiKey}
-                  onChange={(e) => handleSaveApiKey(e.target.value)}
-                  placeholder="在此粘贴你的 32 位 API Key"
-                  style={{
-                    width: "100%", height: 44, padding: "0 44px 0 var(--mei-spacing-inset-md)",
-                    borderRadius: "var(--mei-radius-lg)", border: "1px solid var(--mei-border-default)",
-                    fontSize: "var(--mei-font-sm)", backgroundColor: "var(--mei-bg-elevated)",
-                    outline: "none", transition: "border-color var(--mei-motion-fast)"
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = "var(--mei-color-primary-400)"}
-                  onBlur={(e) => e.target.style.borderColor = "var(--mei-border-default)"}
-                />
-                <button 
-                  onClick={() => setShowKey(!showKey)}
-                  style={{
-                    position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)",
-                    border: "none", backgroundColor: "transparent", cursor: "pointer",
-                    display: "flex", alignItems: "center", padding: 8, color: "var(--mei-text-tertiary)"
-                  }}
-                >
-                  {showKey ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                  ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                  )}
-                </button>
-              </div>
-            </div>
-            <div style={{ paddingBottom: 10 }}>
-              <a 
-                href="https://www.clipimg.com/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                style={{
-                  fontSize: "var(--mei-font-sm)", color: "var(--mei-color-primary-600)",
-                  textDecoration: "none", fontWeight: "var(--mei-weight-semibold)",
-                  borderBottom: "1px solid var(--mei-color-primary-200)"
-                }}
-              >
-                还没有 Key？官网免费获取 →
-              </a>
-            </div>
-          </div>
-          <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 6 }}>
-            <span style={{ fontSize: "var(--mei-font-xs)", color: "var(--mei-color-success-base)" }}>🛡️ 安全加密</span>
-            <span style={{ fontSize: "var(--mei-font-xs)", color: "var(--mei-text-tertiary)" }}>
-              你的 Key 仅保存在浏览器本地，预览前两步不消耗余额。
-            </span>
-          </div>
-        </section>
-      )}
 
       {/* Main Grid */}
       <div style={{
@@ -671,42 +561,13 @@ export default function IdPhotoTest() {
             {activeDisplay !== "original" && (resultPreview || idphotoPreview) && (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <button
-                  onClick={async () => {
-                    if (activeDisplay === "result" && resultPreview) {
-                      const link = document.createElement("a")
-                      link.href = resultPreview
-                      link.download = resultPreview.startsWith("data:image/png;") ? "clothes.png" : "clothes.jpg"
-                      link.click()
-                      return
-                    }
-                    if (!userApiKey) {
-                      setToast({ msg: "请先设置 API Key 以进行下载", type: "error" })
-                      setShowSettings(true)
-                      return
-                    }
-                    const url = idphotoDownloadUrl
-                    if (!url) return;
-                    try {
-                      const res = await fetch("/api/download", {
-                        method: "POST", 
-                        headers: { 
-                          "Content-Type": "application/json",
-                          "x-api-key": userApiKey 
-                        },
-                        body: JSON.stringify({ download_url: url }),
-                      })
-                      if (res.ok) {
-                        const blob = await res.blob()
-                        const dUrl = URL.createObjectURL(blob)
-                        const link = document.createElement("a")
-                        link.href = dUrl
-                        link.download = `idphoto.${fileFormat}`
-                        link.click()
-                      } else {
-                        const data = await res.json()
-                        setToast({ msg: data.error || "下载失败", type: "error" })
-                      }
-                    } catch (err) { setToast({ msg: "下载出错", type: "error" }) }
+                  onClick={() => {
+                    if (!heroImage) return
+                    const link = document.createElement("a")
+                    link.href = heroImage
+                    const name = activeDisplay === "result" ? "clothes" : "idphoto"
+                    link.download = `${name}.${heroImage.startsWith("data:image/png;") ? "png" : "jpg"}`
+                    link.click()
                   }}
                   style={{
                     width: "100%", height: 52, borderRadius: "var(--mei-radius-xl)",
@@ -716,7 +577,7 @@ export default function IdPhotoTest() {
                     boxShadow: "var(--mei-shadow-md)", transition: "all var(--mei-motion-fast)"
                   }}
                 >
-                  {activeDisplay === "result" ? "下载换装图" : "下载证件照成果 (免费)"}
+                  {activeDisplay === "result" ? "下载换装图" : "下载证件照"}
                 </button>
                 
                 {/* Secondary Actions */}
@@ -725,7 +586,7 @@ export default function IdPhotoTest() {
                     onClick={() => {
                       const link = document.createElement("a");
                       link.href = heroImage || "";
-                      link.download = "preview.jpg";
+                      link.download = heroImage?.startsWith("data:image/png;") ? "preview.png" : "preview.jpg";
                       link.click();
                     }}
                     style={{

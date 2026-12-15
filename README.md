@@ -9,7 +9,7 @@
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-上传人像，选择正装和背景，通过 MEI 中转生成并下载换装图。
+上传人像，通过 MEI 中转制作证件照、换底或换装，直接下载 295×413 像素、300 DPI 的 JPG 或 PNG。
 
 **[在线版](https://mei-id-photo-tool.vercel.app/)**
 
@@ -41,9 +41,8 @@ Next.js 15、React 19、TypeScript、mei-ui-system。
 
 在项目根目录的 `.env.local` 中配置：
 
-- `MEI_RELAY_API_KEY`：MEI 中转密钥，换装必填。
+- `MEI_RELAY_API_KEY`：MEI 中转密钥，制作和换装必填。
 - `MEI_RELAY_MODEL`：支持图片编辑的模型 ID，默认 `gpt-image-2`。
-- `CLIPIMG_API_KEY`：可选，用于原有证件照制作和下载，也可在页面设置中填写。
 
 ## 部署
 
