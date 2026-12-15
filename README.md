@@ -1,6 +1,14 @@
-# Mei 证件照工具
+<p align="center">
+  <img src="./public/assets/mei-lockup.svg" width="200" alt="Mei Logo">
+</p>
 
-上传人像制作证件照，选择正装后通过 MEI 中转生成并下载换装图。
+<h1 align="center">Mei 证件照工具</h1>
+
+<p align="center">上传人像，选择正装和背景，通过 MEI 中转生成并下载换装图。</p>
+
+<p align="center">
+  <img src="./screenshots/mei-relay-result.jpg" width="360" alt="MEI 中转换装实测成品">
+</p>
 
 ## 技术栈
 
